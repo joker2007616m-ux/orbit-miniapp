@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbit Mini App</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(135deg, #0b0c1c, #1a1c2f);
+  color: #fff;
+}
+header {
+  text-align: center;
+  padding: 20px;
+  font-size: 28px;
+  font-weight: bold;
+  color: #ff9500;
+}
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+}
+.card {
+  background: #1f2238;
+  border-radius: 15px;
+  padding: 15px;
+  margin: 10px 0;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+button {
+  padding: 15px 30px;
+  font-size: 22px;
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  background: #ff9500;
+  color: #fff;
+  margin-top: 10px;
+  transition: transform 0.2s;
+}
+button:hover {
+  transform: scale(1.05);
+}
+h2 { margin: 10px 0; }
+#leaderboard ol { padding-left: 20px; }
+#invite { font-size: 18px; margin-top: 10px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>🪐 ORBIT</header>
+
+<div class="container">
+
+  <!-- Tap Card -->
+  <div class="card" id="tapCard">
+    <h2>Tap ORBIT</h2>
+    <button id="tapBtn">Tap!</button>
+    <div id="orbitCount">ORBIT: 0</div>
+  </div>
+
+  <!-- Leaderboard Card -->
+  <div class="card" id="leaderboardCard">
+    <h2>🏆 Leaderboard</h2>
+    <ol id="leaders"></ol>
+  </div>
+
+  <!-- Invite Card -->
+  <div class="card" id="inviteCard">
+    <h2>Invite Friends</h2>
+    <div id="invite">Share your Mini App link to earn more ORBIT!</div>
+    <button id="inviteBtn">Simulate Invite</button>
+  </div>
+
+</div>
+
+<script>
+// --- Initialization ---
+let orbit = parseInt(localStorage.getItem('orbit') || '0');
+let leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+
+function updateUI() {
+  document.getElementById('orbitCount').innerText = 'ORBIT: ' + orbit;
+
+  let leadersEl = document.getElementById('leaders');
+  leadersEl.innerHTML = '';
+  leaderboard.sort((a,b)=>b.orbit-a.orbit).slice(0,10).forEach(item=>{
+    let li = document.createElement('li');
+    li.textContent = item.name + ' — ' + item.orbit + ' ORBIT';
+    leadersEl.appendChild(li);
+  });
+}
+
+function saveData() {
+  localStorage.setItem('orbit', orbit);
+  localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+}
+
+// --- Tap Button ---
+document.getElementById('tapBtn').addEventListener('click',()=>{
+  orbit += 1;
+  saveData();
+  updateUI();
+});
+
+// --- Simulate Invite ---
+document.getElementById('inviteBtn').addEventListener('click',()=>{
+  let names = ['Alice','Bob','Charlie','Dave','Eva'];
+  let name = names[Math.floor(Math.random()*names.length)] + Math.floor(Math.random()*100);
+  let earned = Math.floor(Math.random()*10)+1;
+  leaderboard.push({name: name, orbit: earned});
+  saveData();
+  updateUI();
+});
+
+// --- Initial Load ---
+updateUI();
+
+</script>
+</body>
+</html>
